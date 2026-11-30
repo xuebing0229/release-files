@@ -3,6 +3,69 @@
   const previous = window.adventurersGuildBootFailure;
   if (typeof previous !== "function") return;
 
+  // Present one calm startup message; reuse the existing Flutter boot stages
+  // for progress checkpoints. These are phases, not download-byte estimates.
+  const startupRoot = document.getElementById("pwa-startup-status");
+  const startupStage = document.getElementById("pwa-startup-stage");
+  const startupDetail = document.getElementById("pwa-startup-detail");
+  const startupTitle = startupRoot?.firstElementChild?.firstElementChild;
+  const startupVersion = startupDetail?.nextElementSibling;
+  let startupProgress = null;
+
+  if (startupRoot && startupStage && startupTitle) {
+    startupTitle.textContent = "正在进入冒险者公会……";
+    startupStage.style.display = "none";
+    if (startupVersion) startupVersion.style.display = "none";
+
+    const track = document.createElement("div");
+    track.setAttribute("role", "progressbar");
+    track.setAttribute("aria-label", "正在进入冒险者公会");
+    track.setAttribute("aria-valuemin", "0");
+    track.setAttribute("aria-valuemax", "100");
+    track.setAttribute("aria-valuenow", "8");
+    track.style.cssText = "width:min(340px,100%);height:8px;margin:22px auto 0;background:#e6e1da;border-radius:999px;overflow:hidden;";
+    const fill = document.createElement("div");
+    fill.style.cssText = "height:100%;width:8%;border-radius:inherit;background:#8b6b4f;transition:width .35s ease;";
+    track.appendChild(fill);
+    startupTitle.insertAdjacentElement("afterend", track);
+    startupProgress = track;
+
+    let completed = 8;
+    const checkpoints = [
+      ["检查网页版本与缓存", 10],
+      ["清理旧版网页运行缓存", 14],
+      ["加载网页平台桥接", 24],
+      ["加载网页识别桥接", 40],
+      ["加载 Flutter 启动器", 55],
+      ["加载 Flutter 入口脚本", 64],
+      ["初始化 Flutter 引擎", 78],
+      ["启动 Dart 应用", 88],
+      ["应用已启动", 94],
+    ];
+    const showProgress = (value) => {
+      if (value <= completed) return;
+      completed = value;
+      fill.style.width = value + "%";
+      track.setAttribute("aria-valuenow", String(value));
+    };
+    const reportStage = window.adventurersGuildBootStage;
+    if (typeof reportStage === "function") {
+      window.adventurersGuildBootStage = (stage) => {
+        // Keep the original boot state machine but not its verbose status text.
+        reportStage(stage, "");
+        for (const [label, progress] of checkpoints) {
+          if (String(stage || "").startsWith(label)) {
+            showProgress(progress);
+            break;
+          }
+        }
+      };
+    }
+    window.addEventListener("flutter-first-frame", () => {
+      showProgress(100);
+    }, {once: true});
+  }
+
   // This is the sole browser-side WASM MIME compatibility layer.
   // The Cloudflare build checks binary integrity and declares MIME headers;
   // this loader handles clients whose responses are still mislabeled.
@@ -57,6 +120,8 @@
 
   window.adventurersGuildBootFailure = function (stage, error) {
     previous(stage, error);
+    if (startupProgress) startupProgress.style.display = "none";
+    if (startupStage) startupStage.style.display = "";
     const detail = String(error && (error.stack || error.message) || error || "");
     if (!/wasm|canvaskit|webassembly/i.test(detail) || repairing) return;
     if (navigator.onLine === false) return;
