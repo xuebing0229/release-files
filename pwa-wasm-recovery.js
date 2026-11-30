@@ -3,6 +3,77 @@
   const previous = window.adventurersGuildBootFailure;
   if (typeof previous !== "function") return;
 
+  // Read the same browser setting as AppThemeStoreWeb. Built-in primary
+  // values are extracted from the Flutter 0.2.1 AppThemePalettes previewColors
+  // (first swatch; source commit 00d83f510011526d89212798b844f452383c06c6).
+  // Custom palettes use their persisted semantic primary, not a second preset.
+  const builtInPrimary = Object.freeze({
+    guildOriginal: "#6C7A6B",
+    tavernBell: "#6C1A21",
+    clearSkyDew: "#0097D0",
+    lateAutumnPost: "#96B9B9",
+    rainbowCrystal: "#9F99D1",
+    deepBlueVow: "#091831",
+    meadCampfire: "#372111",
+    amberTreasure: "#442604",
+    cherryPotion: "#FF2446",
+    emeraldValley: "#03695E",
+    roseCamp: "#9B5E61",
+    tidalSecret: "#006863",
+    flowerMarket: "#F9CF01",
+    lemonMorning: "#F9D77C",
+    peachWhisper: "#F2B6B6",
+    mintFountain: "#A9D8B7",
+    creamScroll: "#FBE2A2",
+  });
+  const toCssColor = value =>
+    Number.isInteger(value) && value >= 0 && value <= 0xFFFFFFFF
+      ? "#" + (value & 0xFFFFFF).toString(16).padStart(6, "0")
+      : null;
+  const savedThemeColor = () => {
+    const defaultColor = builtInPrimary.guildOriginal;
+    try {
+      const stored = window.localStorage.getItem("adventurers-guild.pwa.theme.v2");
+      if (!stored) return defaultColor;
+      const prefs = JSON.parse(stored);
+      if (!prefs || typeof prefs !== "object") return defaultColor;
+
+      // Image appearance uses precisely the font color configured in Flutter.
+      // The image name is saved alongside the asset when a background is set.
+      if (prefs.appearanceMode === "image" &&
+          typeof prefs.imageBackgroundName === "string" &&
+          prefs.imageBackgroundName.trim()) {
+        return toCssColor(prefs.imageFontColorValue) || "#FFFFFF";
+      }
+
+      const id = prefs.paletteId;
+      if (typeof id !== "string") return defaultColor;
+      if (!id.startsWith("custom:")) {
+        return builtInPrimary[id] || defaultColor;
+      }
+
+      const custom = Array.isArray(prefs.customPalettes)
+        ? prefs.customPalettes.find(p => p && p.id === id)
+        : null;
+      if (!custom) return defaultColor;
+      const systemDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches === true;
+      const isDark = prefs.mode === "dark" ||
+        (prefs.mode !== "light" && systemDark);
+      // GuildAppTheme.scheme uses the custom semantic "primary" value.
+      const semantic = isDark ? custom.dark : custom.light;
+      return toCssColor(semantic?.primary) || defaultColor;
+    } catch (_) {
+      return defaultColor;
+    }
+  };
+  const progressColor = savedThemeColor();
+  const progressIsLight = (() => {
+    const red = parseInt(progressColor.slice(1, 3), 16);
+    const green = parseInt(progressColor.slice(3, 5), 16);
+    const blue = parseInt(progressColor.slice(5, 7), 16);
+    return (0.2126 * red + 0.7152 * green + 0.0722 * blue) > 183;
+  })();
+
   // Present one calm startup message; reuse the existing Flutter boot stages
   // for progress checkpoints. These are phases, not download-byte estimates.
   const startupRoot = document.getElementById("pwa-startup-status");
@@ -23,9 +94,11 @@
     track.setAttribute("aria-valuemin", "0");
     track.setAttribute("aria-valuemax", "100");
     track.setAttribute("aria-valuenow", "8");
-    track.style.cssText = "width:min(340px,100%);height:8px;margin:22px auto 0;background:#e6e1da;border-radius:999px;overflow:hidden;";
+    track.style.cssText = "width:min(340px,100%);height:8px;margin:22px auto 0;border-radius:999px;overflow:hidden;";
+    track.style.backgroundColor = progressIsLight ? "#565656" : "#e6e1da";
     const fill = document.createElement("div");
-    fill.style.cssText = "height:100%;width:8%;border-radius:inherit;background:#8b6b4f;transition:width .35s ease;";
+    fill.style.cssText = "height:100%;width:8%;border-radius:inherit;transition:width .35s ease;";
+    fill.style.backgroundColor = progressColor;
     track.appendChild(fill);
     startupTitle.insertAdjacentElement("afterend", track);
     startupProgress = track;
