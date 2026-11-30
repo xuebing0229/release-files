@@ -106,6 +106,23 @@ def main() -> None:
         + "\n",
         encoding="utf-8",
     )
+
+    # A standalone download page; never boot Flutter or fetch a wasm module.
+    # The page is generated from the same verified Internal manifest as the PWA.
+    if manifest.get("channel") == "internal":
+        template = (ROOT / "download-page.html").read_text(encoding="utf-8")
+        placeholder = "__ADVENTURERS_GUILD_RELEASE_DATA__"
+        if template.count(placeholder) != 1:
+            raise SystemExit("Download page template has an invalid manifest placeholder")
+        release_data = json.dumps(
+            manifest, ensure_ascii=False, separators=(",", ":")
+        ).replace("<", "\\u003c")
+        download_html = template.replace(placeholder, release_data)
+        (OUTPUT / "download.html").write_text(download_html, encoding="utf-8")
+        download_dir = OUTPUT / "download"
+        download_dir.mkdir(exist_ok=True)
+        (download_dir / "index.html").write_text(download_html, encoding="utf-8")
+
     print(
         "Cloudflare Pages output ready: "
         f"{manifest.get('version')}+{manifest.get('build')} -> {OUTPUT}"

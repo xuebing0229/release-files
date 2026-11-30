@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="冒险者公会内测版下载，支持安卓手机和 Windows 电脑">
+  <title>冒险者公会 · 内测版下载</title>
+  <style>
+    :root { font-family: system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif; color-scheme:light dark; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:#f3efe7; color:#241f1a; padding:28px 16px 60px; }
+    main { width:min(720px,100%); margin:24px auto; padding:28px; border:1px solid #c9bca8; border-radius:24px; background:rgba(255,255,255,.88); box-shadow:0 18px 60px rgba(54,43,29,.12); }
+    h1 { font-size:30px; margin:0 0 6px; line-height:1.35; }
+    h2 { font-size:19px; margin:0 0 12px; }
+    p { margin:8px 0; line-height:1.7; }
+    .muted { color:#6f655a; }
+    .version { font-size:23px; font-weight:750; margin:20px 0 4px; }
+    section { margin-top:24px; padding-top:20px; border-top:1px solid #ddd2c5; }
+    .actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:16px 0; }
+    a.button { display:flex; align-items:center; justify-content:center; min-height:54px; padding:14px; background:#684f38; color:white; text-align:center; text-decoration:none; border-radius:14px; font-weight:700; line-height:1.4; }
+    a.button.secondary { background:#86715d; }
+    a.button:hover { filter:brightness(1.08); }
+    a.button:focus-visible, select:focus-visible { outline:3px solid #c39058; outline-offset:3px; }
+    a.button[hidden], [hidden] { display:none!important; }
+    details { margin-top:12px; border:1px solid #ddd2c5; border-radius:12px; padding:12px 14px; }
+    summary { cursor:pointer; font-weight:600; }
+    select { width:100%; margin:12px 0 4px; padding:12px; background:transparent; color:inherit; border:1px solid #c9bca8; border-radius:10px; font:inherit; }
+    pre { white-space:pre-wrap; word-break:break-word; font:inherit; font-size:14px; line-height:1.7; margin:10px 0 0; }
+    .foot { font-size:13px; }
+    @media (max-width:600px) { body{padding:12px 12px 40px} main{padding:23px 19px;margin:12px auto} h1{font-size:27px} .actions{grid-template-columns:1fr} }
+    @media (prefers-color-scheme:dark) {
+      body { background:#171411; color:#f2ece4; }
+      main { background:rgba(38,33,29,.95); border-color:#5a4e43; box-shadow:none; }
+      .muted { color:#bfb3a6; }
+      section, details { border-color:#554a40; }
+      a.button { background:#9a7655; }
+      a.button.secondary { background:#756556; }
+      select { border-color:#756556; background:#29231e; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>冒险者公会</h1>
+    <p class="muted">内测版 · 官方下载</p>
+    <div id="version" class="version">读取版本信息中…</div>
+    <p class="muted" id="subtitle">Android / Windows</p>
+
+    <section>
+      <h2>Android 手机</h2>
+      <p class="muted" id="android-description">默认选择适用于大多数现代安卓手机的版本。</p>
+      <div class="actions">
+        <a id="android-download" class="button" hidden>下载 Android</a>
+      </div>
+      <details id="android-compatibility">
+        <summary>其他安卓设备 / 切换安装包</summary>
+        <label for="android-abi"><p class="muted">如果安装时提示不兼容，可以在这里切换。</p></label>
+        <select id="android-abi">
+          <option value="arm64-v8a">主流安卓手机（64 位）</option>
+          <option value="armeabi-v7a">旧款安卓手机（32 位）</option>
+          <option value="x86_64">Intel 安卓设备 / 模拟器</option>
+        </select>
+      </details>
+    </section>
+
+    <section>
+      <h2>Windows 电脑</h2>
+      <div class="actions">
+        <a id="windows-installer" class="button" hidden>下载安装版</a>
+        <a id="windows-portable" class="button secondary" hidden>下载免安装版</a>
+      </div>
+    </section>
+
+    <section>
+      <h2>冒险者新见闻</h2>
+      <pre id="notes" class="muted">正在读取更新说明…</pre>
+    </section>
+
+    <section class="foot muted">
+      <p>安装包由冒险者公会发布流程统一生成并校验，下载文件托管在 GitHub Releases。</p>
+      <p>此页面独立于游戏网页版运行，不需要加载 WebAssembly。</p>
+    </section>
+  </main>
+  <script>
+    "use strict";
+    const release = __ADVENTURERS_GUILD_RELEASE_DATA__;
+    const byId = id => document.getElementById(id);
+    const humanSize = number => {
+      if (!Number.isFinite(number) || number <= 0) return "";
+      return " · " + (number / 1048576).toFixed(1) + " MB";
+    };
+    const safeLink = (id, url, text) => {
+      if (typeof url !== "string" || !url.startsWith("https://github.com/")) return;
+      const a = byId(id);
+      a.href = url;
+      a.textContent = text;
+      a.hidden = false;
+    };
+    const packages = release.android_apks || {};
+    const labels = {"arm64-v8a":"主流安卓手机（64 位）", "armeabi-v7a":"旧款安卓手机（32 位）", "x86_64":"Intel 安卓设备 / 模拟器"};
+    const select = byId("android-abi");
+    const updateAndroid = () => {
+      const selected = packages[select.value];
+      if (!selected) return;
+      safeLink("android-download", selected.download_url, "下载 Android" + humanSize(selected.size_bytes));
+      byId("android-description").textContent = "当前选择：" + labels[select.value];
+    };
+
+    if (release.published === true && release.channel === "internal") {
+      byId("version").textContent = "最新内测版 " + release.version;
+      byId("subtitle").textContent = "Android / Windows · Build " + release.build;
+      byId("notes").textContent = release.notes || "本次没有单独登记更新说明。";
+      const available = Object.keys(packages);
+      for (const option of select.options) option.disabled = !packages[option.value];
+      select.value = packages["arm64-v8a"] ? "arm64-v8a" : available[0] || "arm64-v8a";
+      if (packages[select.value]) {
+        updateAndroid();
+        select.addEventListener("change", updateAndroid);
+      } else if (release.download_url) {
+        safeLink("android-download", release.download_url, "下载 Android" + humanSize(release.size_bytes));
+      }
+      safeLink("windows-installer", release.windows_installer_url, "下载安装版");
+      safeLink("windows-portable", release.windows_download_url, "下载免安装版" + humanSize(release.windows_size_bytes));
+
+      if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+        navigator.userAgentData.getHighEntropyValues(["architecture","bitness"]).then(info => {
+          const arch = String(info.architecture || "").toLowerCase();
+          const bits = String(info.bitness || "");
+          let recommended = "";
+          if (arch.includes("x86") && bits === "64") recommended = "x86_64";
+          else if (arch.includes("arm") && bits === "32") recommended = "armeabi-v7a";
+          else if (arch.includes("arm") && bits === "64") recommended = "arm64-v8a";
+          if (recommended && packages[recommended] && /Android/i.test(navigator.userAgent)) {
+            select.value = recommended;
+            updateAndroid();
+          }
+        }).catch(() => {});
+      }
+    } else {
+      byId("version").textContent = "版本信息暂不可用";
+      byId("notes").textContent = "请通过官方渠道获取安装包。";
+    }
+  </script>
+</body>
+</html>
