@@ -132,13 +132,13 @@ def main() -> None:
         "/version.json\n"
         "  Cache-Control: no-cache, must-revalidate\n"
         "/manifest.json\n"
-        "  Cache-Control: no-cache, must-revalidate\n",
+        "  Cache-Control: no-cache, must-revalidate\n"
         "/canvaskit/*.wasm\n"
         "  Content-Type: application/wasm\n"
         "  Cache-Control: no-cache, must-revalidate\n"
         "/canvaskit/chromium/*.wasm\n"
         "  Content-Type: application/wasm\n"
-        "  Cache-Control: no-cache, must-revalidate\n"
+        "  Cache-Control: no-cache, must-revalidate\n",
         encoding="utf-8",
     )
     # Workers Static Assets rejects the Pages-style catch-all _redirects rule as
