@@ -3,6 +3,9 @@
   const previous = window.adventurersGuildBootFailure;
   if (typeof previous !== "function") return;
 
+  // This is the sole browser-side WASM MIME compatibility layer.
+  // The Cloudflare build checks binary integrity and declares MIME headers;
+  // this loader handles clients whose responses are still mislabeled.
   // Flutter's built-in streaming compilation requires application/wasm.
   // On an incorrectly labeled response, compile only after checking the
   // actual WASM signature. Never interpret an HTML error page as WASM.

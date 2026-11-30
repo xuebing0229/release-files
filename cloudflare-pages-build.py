@@ -92,53 +92,26 @@ def main() -> None:
         if magic != b"\0asm":
             raise SystemExit(f"Invalid wasm binary: {wasm.relative_to(OUTPUT)}")
 
-    # Only repairs PWA cache entries, never application data or user storage.
-    # Existing Flutter boot logic remains the single source of startup state.
+    # The published PWA ZIP is immutable. Keep its original Service Worker
+    # unchanged; the single audited WASM compatibility module below handles
+    # incorrectly labeled browser responses before the Flutter loader runs.
+    # This is packaging, not a second implementation of the PWA runtime.
     startup = OUTPUT / "index.html"
     startup_html = startup.read_text(encoding="utf-8")
     if (
         startup_html.count("</body>") != 1
         or "adventurersGuildBootFailure" not in startup_html
     ):
-        raise SystemExit("Unsupported Flutter startup HTML for wasm recovery")
-    recovery = (ROOT / "pwa-wasm-recovery.js").read_text(encoding="utf-8")
+        raise SystemExit("Unsupported Flutter startup HTML for WASM compatibility")
+
+    compatibility_source = ROOT / "pwa-wasm-recovery.js"
+    if not compatibility_source.is_file():
+        raise SystemExit("PWA WASM compatibility source is missing")
+    recovery = compatibility_source.read_text(encoding="utf-8")
     if "</script" in recovery.lower():
-        raise SystemExit("Unexpected script close tag in wasm recovery")
+        raise SystemExit("Unexpected script close tag in WASM compatibility source")
     startup.write_text(
         startup_html.replace("</body>", "<script>\n" + recovery + "\n</script>\n</body>"),
-        encoding="utf-8",
-    )
-
-    # The cached WASM bytes can be correct even when upstream MIME is wrong.
-    # Normalize the response at the PWA service-worker boundary too, so
-    # subsequent runs retain streaming compilation instead of falling back.
-    service_worker = OUTPUT / "pwa_service_worker.js"
-    service_source = service_worker.read_text(encoding="utf-8")
-    fetch_anchor = (
-        "    const cache = await caches.open(CACHE_VERSION);\n\n"
-        "    if (request.mode === 'navigate' ||"
-    )
-    if service_source.count(fetch_anchor) != 1:
-        raise SystemExit("Unsupported PWA service worker for WASM MIME repair")
-    wasm_handler = (
-        "    const cache = await caches.open(CACHE_VERSION);\n\n"
-        "    if (url.pathname.endsWith('.wasm')) {\n"
-        "      let result = await cache.match(request);\n"
-        "      if (!result) {\n"
-        "        result = await fetch(request, {cache: 'no-cache'});\n"
-        "        if (result.ok) await cache.put(request, result.clone());\n"
-        "      }\n"
-        "      if (!result.ok) return result;\n"
-        "      const headers = new Headers(result.headers);\n"
-        "      headers.set('Content-Type', 'application/wasm');\n"
-        "      return new Response(result.body, {\n"
-        "        status: result.status, statusText: result.statusText, headers,\n"
-        "      });\n"
-        "    }\n\n"
-        "    if (request.mode === 'navigate' ||"
-    )
-    service_worker.write_text(
-        service_source.replace(fetch_anchor, wasm_handler),
         encoding="utf-8",
     )
 
