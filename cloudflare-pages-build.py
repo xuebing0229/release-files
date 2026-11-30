@@ -79,13 +79,49 @@ def main() -> None:
     if missing:
         raise SystemExit("PWA package is missing: " + ", ".join(missing))
 
-    # Keep the update-critical shell files revalidated at the edge.
+    # CanvasKit's streamed WebAssembly must be real wasm bytes and served as
+    # application/wasm. Keep this check at the Cloudflare deployment boundary
+    # so a broken upload cannot silently produce a white screen on phones.
+    canvas_kit = OUTPUT / "canvaskit"
+    wasm_files = sorted(canvas_kit.rglob("*.wasm")) if canvas_kit.is_dir() else []
+    if not wasm_files or not (canvas_kit / "canvaskit.wasm").is_file():
+        raise SystemExit("PWA deployment is missing local CanvasKit wasm assets")
+    for wasm in wasm_files:
+        with wasm.open("rb") as stream:
+            magic = stream.read(4)
+        if magic != b"\0asm":
+            raise SystemExit(f"Invalid wasm binary: {wasm.relative_to(OUTPUT)}")
+
+    # Only repairs PWA cache entries, never application data or user storage.
+    # Existing Flutter boot logic remains the single source of startup state.
+    startup = OUTPUT / "index.html"
+    startup_html = startup.read_text(encoding="utf-8")
+    if (
+        startup_html.count("</body>") != 1
+        or "adventurersGuildBootFailure" not in startup_html
+    ):
+        raise SystemExit("Unsupported Flutter startup HTML for wasm recovery")
+    recovery = (ROOT / "pwa-wasm-recovery.js").read_text(encoding="utf-8")
+    if "</script" in recovery.lower():
+        raise SystemExit("Unexpected script close tag in wasm recovery")
+    startup.write_text(
+        startup_html.replace("</body>", "<script>\n" + recovery + "\n</script>\n</body>"),
+        encoding="utf-8",
+    )
+
+    # Workers Static Assets uses _headers for static files, including wasm.
     (OUTPUT / "_headers").write_text(
         "/pwa_service_worker.js\n"
         "  Cache-Control: no-cache, no-store, must-revalidate\n"
         "/index.html\n"
         "  Cache-Control: no-cache, must-revalidate\n"
         "/flutter_bootstrap.js\n"
+        "  Cache-Control: no-cache, must-revalidate\n"
+        "/canvaskit/*.wasm\n"
+        "  Content-Type: application/wasm\n"
+        "  Cache-Control: no-cache, must-revalidate\n"
+        "/canvaskit/chromium/*.wasm\n"
+        "  Content-Type: application/wasm\n"
         "  Cache-Control: no-cache, must-revalidate\n",
         encoding="utf-8",
     )
