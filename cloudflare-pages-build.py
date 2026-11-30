@@ -79,6 +79,42 @@ def main() -> None:
     if missing:
         raise SystemExit("PWA package is missing: " + ", ".join(missing))
 
+    # CanvasKit's streamed WebAssembly must be real wasm bytes and served as
+    # application/wasm. Keep this check at the Cloudflare deployment boundary
+    # so a broken upload cannot silently produce a white screen on phones.
+    canvas_kit = OUTPUT / "canvaskit"
+    wasm_files = sorted(canvas_kit.rglob("*.wasm")) if canvas_kit.is_dir() else []
+    if not wasm_files or not (canvas_kit / "canvaskit.wasm").is_file():
+        raise SystemExit("PWA deployment is missing local CanvasKit wasm assets")
+    for wasm in wasm_files:
+        with wasm.open("rb") as stream:
+            magic = stream.read(4)
+        if magic != b"\0asm":
+            raise SystemExit(f"Invalid wasm binary: {wasm.relative_to(OUTPUT)}")
+
+    # The published PWA ZIP is immutable. Keep its original Service Worker
+    # unchanged; the single audited WASM compatibility module below handles
+    # incorrectly labeled browser responses before the Flutter loader runs.
+    # This is packaging, not a second implementation of the PWA runtime.
+    startup = OUTPUT / "index.html"
+    startup_html = startup.read_text(encoding="utf-8")
+    if (
+        startup_html.count("</body>") != 1
+        or "adventurersGuildBootFailure" not in startup_html
+    ):
+        raise SystemExit("Unsupported Flutter startup HTML for WASM compatibility")
+
+    compatibility_source = ROOT / "pwa-wasm-recovery.js"
+    if not compatibility_source.is_file():
+        raise SystemExit("PWA WASM compatibility source is missing")
+    recovery = compatibility_source.read_text(encoding="utf-8")
+    if "</script" in recovery.lower():
+        raise SystemExit("Unexpected script close tag in WASM compatibility source")
+    startup.write_text(
+        startup_html.replace("</body>", "<script>\n" + recovery + "\n</script>\n</body>"),
+        encoding="utf-8",
+    )
+
     # Keep every un-hashed startup resource revalidated at the edge.
     (OUTPUT / "_headers").write_text(
         "/pwa_service_worker.js\n"
@@ -97,6 +133,12 @@ def main() -> None:
         "  Cache-Control: no-cache, must-revalidate\n"
         "/manifest.json\n"
         "  Cache-Control: no-cache, must-revalidate\n",
+        "/canvaskit/*.wasm\n"
+        "  Content-Type: application/wasm\n"
+        "  Cache-Control: no-cache, must-revalidate\n"
+        "/canvaskit/chromium/*.wasm\n"
+        "  Content-Type: application/wasm\n"
+        "  Cache-Control: no-cache, must-revalidate\n"
         encoding="utf-8",
     )
     # Workers Static Assets rejects the Pages-style catch-all _redirects rule as
