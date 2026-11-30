@@ -27,7 +27,6 @@
     summary { cursor:pointer; font-weight:600; }
     select { width:100%; margin:12px 0 4px; padding:12px; background:transparent; color:inherit; border:1px solid #c9bca8; border-radius:10px; font:inherit; }
     pre { white-space:pre-wrap; word-break:break-word; font:inherit; font-size:14px; line-height:1.7; margin:10px 0 0; }
-    .foot { font-size:13px; }
     @media (max-width:600px) { body{padding:12px 12px 40px} main{padding:23px 19px;margin:12px auto} h1{font-size:27px} .actions{grid-template-columns:1fr} }
     @media (prefers-color-scheme:dark) {
       body { background:#171411; color:#f2ece4; }
@@ -43,19 +42,16 @@
 <body>
   <main>
     <h1>冒险者公会</h1>
-    <p class="muted">内测版 · 官方下载</p>
     <div id="version" class="version">读取版本信息中…</div>
-    <p class="muted" id="subtitle">Android / Windows</p>
 
     <section>
       <h2>Android 手机</h2>
-      <p class="muted" id="android-description">默认选择适用于大多数现代安卓手机的版本。</p>
+      <p class="muted" id="android-description">64 位安卓</p>
       <div class="actions">
         <a id="android-download" class="button" hidden>下载 Android</a>
       </div>
       <details id="android-compatibility">
         <summary>其他安卓设备 / 切换安装包</summary>
-        <label for="android-abi"><p class="muted">如果安装时提示不兼容，可以在这里切换。</p></label>
         <select id="android-abi">
           <option value="arm64-v8a">主流安卓手机（64 位）</option>
           <option value="armeabi-v7a">旧款安卓手机（32 位）</option>
@@ -77,10 +73,6 @@
       <pre id="notes" class="muted">正在读取更新说明…</pre>
     </section>
 
-    <section class="foot muted">
-      <p>安装包由冒险者公会发布流程统一生成并校验，下载文件托管在 GitHub Releases。</p>
-      <p>此页面独立于游戏网页版运行，不需要加载 WebAssembly。</p>
-    </section>
   </main>
   <script>
     "use strict";
@@ -98,18 +90,17 @@
       a.hidden = false;
     };
     const packages = release.android_apks || {};
-    const labels = {"arm64-v8a":"主流安卓手机（64 位）", "armeabi-v7a":"旧款安卓手机（32 位）", "x86_64":"Intel 安卓设备 / 模拟器"};
+    const labels = {"arm64-v8a":"64 位安卓", "armeabi-v7a":"32 位安卓", "x86_64":"Intel / 模拟器"};
     const select = byId("android-abi");
     const updateAndroid = () => {
       const selected = packages[select.value];
       if (!selected) return;
       safeLink("android-download", selected.download_url, "下载 Android" + humanSize(selected.size_bytes));
-      byId("android-description").textContent = "当前选择：" + labels[select.value];
+      byId("android-description").textContent = labels[select.value];
     };
 
     if (release.published === true && release.channel === "internal") {
       byId("version").textContent = "最新内测版 " + release.version;
-      byId("subtitle").textContent = "Android / Windows · Build " + release.build;
       byId("notes").textContent = release.notes || "本次没有单独登记更新说明。";
       const available = Object.keys(packages);
       for (const option of select.options) option.disabled = !packages[option.value];
