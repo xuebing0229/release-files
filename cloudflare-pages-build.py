@@ -109,6 +109,39 @@ def main() -> None:
         encoding="utf-8",
     )
 
+    # The cached WASM bytes can be correct even when upstream MIME is wrong.
+    # Normalize the response at the PWA service-worker boundary too, so
+    # subsequent runs retain streaming compilation instead of falling back.
+    service_worker = OUTPUT / "pwa_service_worker.js"
+    service_source = service_worker.read_text(encoding="utf-8")
+    fetch_anchor = (
+        "    const cache = await caches.open(CACHE_VERSION);\n\n"
+        "    if (request.mode === 'navigate' ||"
+    )
+    if service_source.count(fetch_anchor) != 1:
+        raise SystemExit("Unsupported PWA service worker for WASM MIME repair")
+    wasm_handler = (
+        "    const cache = await caches.open(CACHE_VERSION);\n\n"
+        "    if (url.pathname.endsWith('.wasm')) {\n"
+        "      let result = await cache.match(request);\n"
+        "      if (!result) {\n"
+        "        result = await fetch(request, {cache: 'no-cache'});\n"
+        "        if (result.ok) await cache.put(request, result.clone());\n"
+        "      }\n"
+        "      if (!result.ok) return result;\n"
+        "      const headers = new Headers(result.headers);\n"
+        "      headers.set('Content-Type', 'application/wasm');\n"
+        "      return new Response(result.body, {\n"
+        "        status: result.status, statusText: result.statusText, headers,\n"
+        "      });\n"
+        "    }\n\n"
+        "    if (request.mode === 'navigate' ||"
+    )
+    service_worker.write_text(
+        service_source.replace(fetch_anchor, wasm_handler),
+        encoding="utf-8",
+    )
+
     # Workers Static Assets uses _headers for static files, including wasm.
     (OUTPUT / "_headers").write_text(
         "/pwa_service_worker.js\n"

@@ -3,6 +3,47 @@
   const previous = window.adventurersGuildBootFailure;
   if (typeof previous !== "function") return;
 
+  // Flutter's built-in streaming compilation requires application/wasm.
+  // On an incorrectly labeled response, compile only after checking the
+  // actual WASM signature. Never interpret an HTML error page as WASM.
+  const readWasm = async response => {
+    if (!response || typeof response.arrayBuffer !== "function") {
+      throw new TypeError("WebAssembly 响应无效");
+    }
+    if (!response.ok) {
+      throw new Error("WASM 资源请求失败：HTTP " + response.status);
+    }
+    const bytes = await response.arrayBuffer();
+    const data = new Uint8Array(bytes);
+    if (data.length < 4 || data[0] !== 0 || data[1] !== 97 ||
+        data[2] !== 115 || data[3] !== 109) {
+      const type = response.headers?.get("content-type") || "未知";
+      throw new Error("WASM 返回内容不是二进制模块：" + type + " " + response.url);
+    }
+    return bytes;
+  };
+  const mimeIsWasm = response => /^application\/wasm\s*(?:;|$)/i.test(
+    response?.headers?.get("content-type") || "",
+  );
+  if (typeof WebAssembly === "object" &&
+      typeof WebAssembly.compileStreaming === "function") {
+    const original = WebAssembly.compileStreaming.bind(WebAssembly);
+    WebAssembly.compileStreaming = async source => {
+      const response = await source;
+      if (mimeIsWasm(response)) return original(response);
+      return WebAssembly.compile(await readWasm(response));
+    };
+  }
+  if (typeof WebAssembly === "object" &&
+      typeof WebAssembly.instantiateStreaming === "function") {
+    const original = WebAssembly.instantiateStreaming.bind(WebAssembly);
+    WebAssembly.instantiateStreaming = async (source, imports) => {
+      const response = await source;
+      if (mimeIsWasm(response)) return original(response, imports);
+      return WebAssembly.instantiate(await readWasm(response), imports);
+    };
+  }
+
   const retryKey = "adventurers-guild.pwa.wasm-repair-v1";
   const ownedCache = (name) =>
     name.startsWith("adventurers-guild-pwa-") ||
