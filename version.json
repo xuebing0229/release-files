@@ -1,37 +1,37 @@
 {
   "schema": 1,
   "channel": "internal",
-  "version": "0.2.1",
-  "build": 14,
-  "source_test_build": 256,
+  "version": "0.2.2",
+  "build": 15,
+  "source_test_build": 274,
   "published": true,
-  "notes": "冒险者公会 0.2.1 内测版更新\n全新图片主题：可自选背景并裁剪适配，支持全图覆盖与玻璃透明两种效果，以及单独设置字体颜色。\n截图导入优化：支持预先选择平台，改进长图与特殊排版识别；同名作品可沿用最近一次手动设置的稿价。\n修复部分订单归档和节点进度在跨设备同步时可能出现的状态回退。\n统一部分功能说明提示，改善专注排序布局、按钮与背景显示，提升操作体验。",
-  "download_url": "https://github.com/xuebing0229/release-files/releases/download/internal-v0.2.1%2B14-run30/app-internal-arm64-v8a.apk",
-  "size_bytes": 68906652,
-  "sha256": "08a2c64cb05e55b1c4136bb7897474e793ee556582213e3a3c06edc637850928",
+  "notes": "冒险者公会 0.2.2 内测版更新\n排单概况：排单页新增总订单、未开始、进行中和逾期统计，以及近期截稿列表。可自选截稿范围，点击图名定位排单，也可在附加功能中关闭概况。概况随页面一起滚动，并跟随当前主题。\n手机与电脑独立背景：导入图片时可选择手机端、电脑端或双端，分别裁剪并保存。直接拖动裁剪框边缘调整位置、拉动四角改变大小，手机双指或电脑滚轮缩放图片。更换一端背景不影响另一端，网页版也支持相应布局。\n跨设备同步与备份完善：自定义背景、小票背景及预设、截图稿价记忆等内容可随账号同步和完整备份。改善桌宠素材的同步与恢复，修复部分本地修改被旧同步状态覆盖、设备连接恢复和背景图片未及时同步的问题。\n网页版与客户端体验统一：统一设置、账号管理、设备同步、备份恢复、新手引导和订单编辑等操作；网页版支持修改头像、问题反馈及同步冲突处理，并改善玻璃透明模式滚动时的显示效果。\n操作提示与稳定性优化：同步与各类操作的错误提示更加清晰，尽量使用中文。改善账号加入、同步进度与失败恢复，减少无意义的重复传输。",
+  "download_url": "https://github.com/xuebing0229/release-files/releases/download/internal-v0.2.2%2B15-run31/app-internal-arm64-v8a.apk",
+  "size_bytes": 68971700,
+  "sha256": "4686021bd9cb6424b3a6aae24631c2bcf6934dab7825610225948e26513a7fb6",
   "android_apks": {
     "arm64-v8a": {
-      "download_url": "https://github.com/xuebing0229/release-files/releases/download/internal-v0.2.1%2B14-run30/app-internal-arm64-v8a.apk",
-      "size_bytes": 68906652,
-      "sha256": "08a2c64cb05e55b1c4136bb7897474e793ee556582213e3a3c06edc637850928"
+      "download_url": "https://github.com/xuebing0229/release-files/releases/download/internal-v0.2.2%2B15-run31/app-internal-arm64-v8a.apk",
+      "size_bytes": 68971700,
+      "sha256": "4686021bd9cb6424b3a6aae24631c2bcf6934dab7825610225948e26513a7fb6"
     },
     "armeabi-v7a": {
-      "download_url": "https://github.com/xuebing0229/release-files/releases/download/internal-v0.2.1%2B14-run30/app-internal-armeabi-v7a.apk",
-      "size_bytes": 66728890,
-      "sha256": "67864df268dd2643f7f79e378db3008c1dc0c980b6ab9ca9884a2a63682e961d"
+      "download_url": "https://github.com/xuebing0229/release-files/releases/download/internal-v0.2.2%2B15-run31/app-internal-armeabi-v7a.apk",
+      "size_bytes": 66803830,
+      "sha256": "dd234df4975614d264fe29b5d544cef29d45afe70886a1617c216f06c5c20950"
     },
     "x86_64": {
-      "download_url": "https://github.com/xuebing0229/release-files/releases/download/internal-v0.2.1%2B14-run30/app-internal-x86_64.apk",
-      "size_bytes": 86490647,
-      "sha256": "2eb700d2a502aee3d2b47d75dca8ded0d858660767a26a639549166f1a908d19"
+      "download_url": "https://github.com/xuebing0229/release-files/releases/download/internal-v0.2.2%2B15-run31/app-internal-x86_64.apk",
+      "size_bytes": 86555943,
+      "sha256": "093aaf6c0ab781c6a5f4d172a66a2d325cc6fbfbdee9b1980bae25e3fbfee15c"
     }
   },
-  "windows_download_url": "https://github.com/xuebing0229/release-files/releases/download/internal-v0.2.1%2B14-run30/app-windows-internal.zip",
-  "windows_size_bytes": 236700444,
-  "windows_sha256": "940d0aaeaeff33aeb070f2af3897e1910d283266925468db1fac1d3d4a6e28ba",
-  "windows_installer_url": "https://github.com/xuebing0229/release-files/releases/download/internal-v0.2.1%2B14-run30/app-windows-internal-setup.exe",
-  "pwa_download_url": "https://github.com/xuebing0229/release-files/releases/download/internal-v0.2.1%2B14-run30/app-pwa-internal.zip",
-  "pwa_size_bytes": 14994967,
-  "pwa_sha256": "e74eba6d9545f7bd835e8bd78a05d64c6a55e9428cb2576ceb9be274c5e91eac",
-  "deployment_revision": 14
+  "windows_download_url": "https://github.com/xuebing0229/release-files/releases/download/internal-v0.2.2%2B15-run31/app-windows-internal.zip",
+  "windows_size_bytes": 236765339,
+  "windows_sha256": "378adc8f68c840701ca94b1705bfc8c547292094ee4a1b352b4366c474a3ee67",
+  "windows_installer_url": "https://github.com/xuebing0229/release-files/releases/download/internal-v0.2.2%2B15-run31/app-windows-internal-setup.exe",
+  "pwa_download_url": "https://github.com/xuebing0229/release-files/releases/download/internal-v0.2.2%2B15-run31/app-pwa-internal.zip",
+  "pwa_size_bytes": 15041966,
+  "pwa_sha256": "ee5b7b9a77f1161d840935f4b8969caae384e7afd4aefb5efd0f10f021e95275",
+  "deployment_revision": 15
 }
