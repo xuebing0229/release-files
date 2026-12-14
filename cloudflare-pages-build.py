@@ -16,7 +16,9 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-MANIFEST = ROOT / "version.json"
+MANIFEST = ROOT / "r2-version.json"
+if not MANIFEST.is_file():
+    MANIFEST = ROOT / "version.json"
 OUTPUT = ROOT / "dist"
 ARCHIVE = ROOT / ".cloudflare-pwa.zip"
 

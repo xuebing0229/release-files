@@ -80,7 +80,7 @@
       return " · " + (number / 1048576).toFixed(1) + " MB";
     };
     const safeLink = (id, url, text) => {
-      if (typeof url !== "string" || !url.startsWith("https://github.com/")) return;
+      if (typeof url !== "string" || !["https://github.com/", "https://guild-download.apixb.top/releases/"].some(prefix => url.startsWith(prefix))) return;
       const a = byId(id);
       a.href = url;
       a.textContent = text;
