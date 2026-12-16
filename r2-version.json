@@ -1,39 +1,39 @@
 {
   "schema": 1,
   "channel": "internal",
-  "version": "0.2.3",
-  "build": 16,
-  "source_test_build": 275,
+  "version": "0.2.4",
+  "build": 17,
+  "source_test_build": 281,
   "published": true,
-  "notes": "冒险者公会 0.2.3 内测版更新\n下载与更新体验优化：新版使用公会专用下载地址，改善安装包下载与应用内更新体验。旧版需从官网下载并覆盖安装一次。\n电脑端个人数据与卸载完善：优化电脑端数据存储与卸载流程，正常升级自动保留已有个人数据，卸载时可选择保留或删除个人数据。",
-  "deployment_revision": 16,
-  "download_url": "https://guild-download.apixb.top/releases/16/app-internal-arm64-v8a.apk",
-  "size_bytes": 68979704,
-  "sha256": "ff30db4484adf7e8d00d6685d5f58bd0d372052b68e8ac10c451f36340b342a8",
+  "notes": "冒险者公会 0.2.4 内测版更新\n背景透明度与底色：自定义图片主题新增背景透明度滑条，可自由调整图片显示程度，并选择黑色或白色底色。设置可随账号同步。\n透明界面层次优化：全图覆盖和玻璃透明模式下，侧边栏、底部导航栏及弹出控件保留背景图效果，不再透出被遮挡的文字和控件，改善菜单展开时的闪烁。\n统计图配色优化：图片主题下收入分布图和分类进度条根据字体颜色生成协调的相近配色，区分不同平台的收入占比。\n同步与日常操作完善：优化同步状态显示，检查未发现数据变化时不再反复显示同步中；改善账号处理、订单节点确认、成品售卖记录、统计及专注操作的稳定性。",
+  "deployment_revision": 17,
+  "download_url": "https://guild-download.apixb.top/releases/17/app-internal-arm64-v8a.apk",
+  "size_bytes": 69002532,
+  "sha256": "32ca6469dcb44f1c05f135b0b1c821c3951f767a2463b8fded176eff21472d9b",
   "android_apks": {
     "arm64-v8a": {
-      "download_url": "https://guild-download.apixb.top/releases/16/app-internal-arm64-v8a.apk",
-      "size_bytes": 68979704,
-      "sha256": "ff30db4484adf7e8d00d6685d5f58bd0d372052b68e8ac10c451f36340b342a8"
+      "download_url": "https://guild-download.apixb.top/releases/17/app-internal-arm64-v8a.apk",
+      "size_bytes": 69002532,
+      "sha256": "32ca6469dcb44f1c05f135b0b1c821c3951f767a2463b8fded176eff21472d9b"
     },
     "armeabi-v7a": {
-      "download_url": "https://guild-download.apixb.top/releases/16/app-internal-armeabi-v7a.apk",
-      "size_bytes": 66811610,
-      "sha256": "d9ce2baf962b31700e0f5c49b11422042357d25eff5be3e6fe4337163bf9855a"
+      "download_url": "https://guild-download.apixb.top/releases/17/app-internal-armeabi-v7a.apk",
+      "size_bytes": 66840118,
+      "sha256": "c21e954c49f80f8fe9bd71e7dda0fdd9db6697997390a3ae0a7019a7737ef299"
     },
     "x86_64": {
-      "download_url": "https://guild-download.apixb.top/releases/16/app-internal-x86_64.apk",
-      "size_bytes": 86562339,
-      "sha256": "3f618e6b5d704873d053d05233c75ffeac8c9ae63cfbb85447d0d24a32b4cc10"
+      "download_url": "https://guild-download.apixb.top/releases/17/app-internal-x86_64.apk",
+      "size_bytes": 86587175,
+      "sha256": "793451f012a73a2322f04508a3d9a6d13ead0b542be0d105c5e5360dd1a332fb"
     }
   },
-  "windows_download_url": "https://guild-download.apixb.top/releases/16/app-windows-internal.zip",
-  "windows_size_bytes": 236789419,
-  "windows_sha256": "c1c765e10c2a7cc3a8fe9a55e6b19e3eca190914b26c13b96b560542f1839a83",
-  "windows_installer_url": "https://guild-download.apixb.top/releases/16/app-windows-internal-setup.exe",
-  "windows_installer_size_bytes": 160495946,
-  "windows_installer_sha256": "6f23175f8a58795e05cdd29d49c5b879e1a45a02b9607a26717acb12408a24b9",
-  "pwa_download_url": "https://guild-download.apixb.top/releases/16/app-pwa-internal.zip",
-  "pwa_size_bytes": 15042691,
-  "pwa_sha256": "6e928fc16146243e64ebc1e3ae43ba4d46ae8842b8eb0be5cbd0d35ec8890ade"
+  "windows_download_url": "https://guild-download.apixb.top/releases/17/app-windows-internal.zip",
+  "windows_size_bytes": 236800888,
+  "windows_sha256": "846796eb2b5e8662dbe3e2730574bc232c5a56608634b217f84dc3ad7d534c34",
+  "windows_installer_url": "https://guild-download.apixb.top/releases/17/app-windows-internal-setup.exe",
+  "windows_installer_size_bytes": 160519481,
+  "windows_installer_sha256": "5317535c282a5de8fb0c65da61d13fa472ac896af3c7b50fe360a9d1e1127836",
+  "pwa_download_url": "https://guild-download.apixb.top/releases/17/app-pwa-internal.zip",
+  "pwa_size_bytes": 15051656,
+  "pwa_sha256": "d8e2477e712f7cb038e1194ba00f677fe760127a9e552a149b8025cc50594d67"
 }
