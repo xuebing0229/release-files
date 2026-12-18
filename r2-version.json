@@ -1,39 +1,39 @@
 {
   "schema": 1,
   "channel": "internal",
-  "version": "0.2.6",
-  "build": 19,
-  "source_test_build": 285,
+  "version": "0.2.7",
+  "build": 20,
+  "source_test_build": 286,
   "published": true,
-  "notes": "冒险者公会 0.2.6 内测版更新\n背景裁剪与显示优化：裁剪框按实际窗口比例设置，改善裁剪与背景显示不一致的问题；图片默认等比例铺满窗口，缩放窗口不会拉伸或修改原图，保留已有适配设置。\n冒险者新见闻精简：同一版本不再逐条重复标注版本号，跨版本记录按版本区分。",
-  "deployment_revision": 19,
-  "download_url": "https://guild-download.apixb.top/releases/19/app-internal-arm64-v8a.apk",
-  "size_bytes": 69009340,
-  "sha256": "04f2c1967a9ea6b9841201da94af16e3464d90ffa0350537778bb5b3f13cf802",
+  "notes": "冒险者公会 0.2.7 内测版更新\n背景裁剪与铺满屏幕：取消图片适配选项，背景统一等比例铺满屏幕，旧设置也自动更新。进一步统一裁剪框与实际窗口比例，缩放窗口时保持图片比例，恢复窗口大小后恢复原构图。",
+  "deployment_revision": 20,
+  "download_url": "https://guild-download.apixb.top/releases/20/app-internal-arm64-v8a.apk",
+  "size_bytes": 69005568,
+  "sha256": "c3d1ff721fc0eda53a824edc00d520e79fbbb2b51b6ec9fcf251d69889c2e425",
   "android_apks": {
     "arm64-v8a": {
-      "download_url": "https://guild-download.apixb.top/releases/19/app-internal-arm64-v8a.apk",
-      "size_bytes": 69009340,
-      "sha256": "04f2c1967a9ea6b9841201da94af16e3464d90ffa0350537778bb5b3f13cf802"
+      "download_url": "https://guild-download.apixb.top/releases/20/app-internal-arm64-v8a.apk",
+      "size_bytes": 69005568,
+      "sha256": "c3d1ff721fc0eda53a824edc00d520e79fbbb2b51b6ec9fcf251d69889c2e425"
     },
     "armeabi-v7a": {
-      "download_url": "https://guild-download.apixb.top/releases/19/app-internal-armeabi-v7a.apk",
-      "size_bytes": 66844766,
-      "sha256": "17854c1b4ff724552cafe4446f4355f6b46ffe0694e89e79d6b0c459f93968fb"
+      "download_url": "https://guild-download.apixb.top/releases/20/app-internal-armeabi-v7a.apk",
+      "size_bytes": 66843174,
+      "sha256": "b36144478c08fc535a81fed05fdf42dc4ebe6c77090f582a1c1aab31b7ce02b9"
     },
     "x86_64": {
-      "download_url": "https://guild-download.apixb.top/releases/19/app-internal-x86_64.apk",
-      "size_bytes": 86593919,
-      "sha256": "cfe90f0891bf53cfa92ccb9153193cff84271af691fe6663f92cfaede9abb237"
+      "download_url": "https://guild-download.apixb.top/releases/20/app-internal-x86_64.apk",
+      "size_bytes": 86594327,
+      "sha256": "a14fd14b0ed2a8ffdd39d54cb3b867d7a1f8d24ae23b98b4d5932c1d99659494"
     }
   },
-  "windows_download_url": "https://guild-download.apixb.top/releases/19/app-windows-internal.zip",
-  "windows_size_bytes": 236803331,
-  "windows_sha256": "94f8ea3f04a54720204d644fa40b7f5e20eb33c5dad5f53e68b2c18267a69a70",
-  "windows_installer_url": "https://guild-download.apixb.top/releases/19/app-windows-internal-setup.exe",
-  "windows_installer_size_bytes": 160522710,
-  "windows_installer_sha256": "5d8184b219244d850520170e0cfefd917278de33b60ceab54f8bdecfdfe6d090",
-  "pwa_download_url": "https://guild-download.apixb.top/releases/19/app-pwa-internal.zip",
-  "pwa_size_bytes": 15054986,
-  "pwa_sha256": "4230ef4f2df29e91044f7a0c20cacbe3bdf2df5482075797722bd17cb811ed0b"
+  "windows_download_url": "https://guild-download.apixb.top/releases/20/app-windows-internal.zip",
+  "windows_size_bytes": 236802199,
+  "windows_sha256": "c000348bfe2b4294a403a0561eb66a3ed9b8c514bdb096a9c4145e8e103ed623",
+  "windows_installer_url": "https://guild-download.apixb.top/releases/20/app-windows-internal-setup.exe",
+  "windows_installer_size_bytes": 160503678,
+  "windows_installer_sha256": "ff067b0538285084e9ea60f4eec2b0a33b4a133e0ccae1348d5dacd591d11db3",
+  "pwa_download_url": "https://guild-download.apixb.top/releases/20/app-pwa-internal.zip",
+  "pwa_size_bytes": 15054317,
+  "pwa_sha256": "8616d464403a535a6e8405934b548f42df25b69f9973aca0ac118ecf503cceb0"
 }
